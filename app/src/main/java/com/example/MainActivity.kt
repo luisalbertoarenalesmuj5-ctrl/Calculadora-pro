@@ -73,7 +73,8 @@ class MainActivity : ComponentActivity() {
             CalculadoraTheme(themeMode = uiModel.prefs.themeMode) {
                 CalculadoraRoot(
                     activity = this,
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    onOpenLauncherHome = { openLauncherHome() }
                 )
             }
         }
@@ -84,12 +85,24 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         viewModel.handleIntent(intent, isNewIntent = true)
     }
+
+    private fun openLauncherHome() {
+        val homeIntent = Intent(this, HomeActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivity(homeIntent)
+    }
+
+    companion object {
+        const val EXTRA_START_SCREEN = "extra_start_screen"
+    }
 }
 
 @Composable
 private fun CalculadoraRoot(
     activity: ComponentActivity,
-    viewModel: MainViewModel
+    viewModel: MainViewModel,
+    onOpenLauncherHome: () -> Unit
 ) {
     val uiModel by viewModel.uiModel.collectAsStateWithLifecycle()
     val currentScreen by viewModel.currentScreen.collectAsStateWithLifecycle()
@@ -140,7 +153,7 @@ private fun CalculadoraRoot(
 
     BackHandler(enabled = currentScreen != AppScreen.CALCULATOR || pinGate != null || calcState.showHistory || isSelectionMode) {
         if (!viewModel.navigateBack()) {
-            activity.moveTaskToBack(true)
+            viewModel.handleStartScreen(AppScreen.CALCULATOR.name, isNewIntent = true)
         }
     }
 
@@ -175,7 +188,7 @@ private fun CalculadoraRoot(
                     onClearHistory = viewModel::clearHistory,
                     onPaste = viewModel::pasteIntoCalculator,
                     onCopiedMessage = viewModel::emitMessage,
-                    onOpenHome = { viewModel.navigateTo(AppScreen.HOME) },
+                    onOpenHome = onOpenLauncherHome,
                     onOpenPrivateSpace = { viewModel.navigateTo(AppScreen.PRIVATE_SPACE) },
                     onOpenSettings = { viewModel.navigateTo(AppScreen.SETTINGS) }
                 )

@@ -27,8 +27,30 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Calculadora">
 
+        <!-- Actividad principal de la aplicación Calculadora:
+             Tarea normal visible en Aplicaciones recientes (sin CATEGORY_HOME,
+             sin taskAffinity vacío, sin clearTaskOnLaunch ni stateNotNeeded) -->
         <activity
             android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:theme="@style/Theme.Calculadora">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Actividad dedicada exclusivamente al Launcher (Pantalla de inicio).
+             Separada de MainActivity para que el botón de aplicaciones recientes de Android
+             muestre siempre la tarjeta real de Calculadora y permita cambiar o cerrarla -->
+        <activity
+            android:name=".HomeActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTask"
@@ -40,13 +62,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
             android:theme="@style/Theme.Calculadora">
 
-            <!-- Entrada estándar como aplicación -->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-            <!-- Entrada oficial como pantalla de inicio (Launcher) seleccionable por el usuario -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.MainActivity
 import com.example.calc.CalcEvalResult
 import com.example.calc.CalculatorEngine
 import com.example.data.AppFolderEntity
@@ -209,22 +210,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshInstalledApps()
     }
 
-    fun handleIntent(intent: Intent?, isNewIntent: Boolean = false) {
-        val isHomeIntent = intent?.hasCategory(Intent.CATEGORY_HOME) == true
-        if (isHomeIntent) {
-            _backStack.clear()
-            _pinGate.value = null
-            _isSelectionMode.value = false
-            _selectedPackages.value = emptySet()
-            _searchQuery.value = ""
-            _currentScreen.value = AppScreen.HOME
+    fun resetToHome() {
+        _backStack.clear()
+        _pinGate.value = null
+        _isSelectionMode.value = false
+        _selectedPackages.value = emptySet()
+        _searchQuery.value = ""
+        _currentScreen.value = AppScreen.HOME
+        initialIntentHandled = true
+    }
+
+    fun handleStartScreen(screenName: String?, isNewIntent: Boolean = false) {
+        val target = screenName?.let { runCatching { AppScreen.valueOf(it) }.getOrNull() }
+        if (target != null && target != AppScreen.HOME && target != AppScreen.APP_DRAWER) {
             initialIntentHandled = true
+            when (target) {
+                AppScreen.PRIVATE_SPACE -> navigateTo(AppScreen.PRIVATE_SPACE, pushBackStack = false)
+                AppScreen.HIDDEN_APPS -> navigateTo(AppScreen.HIDDEN_APPS, pushBackStack = false)
+                AppScreen.CALCULATOR -> {
+                    _backStack.clear()
+                    _currentScreen.value = AppScreen.CALCULATOR
+                }
+                else -> navigateTo(target, pushBackStack = _currentScreen.value != target)
+            }
         } else if (!isNewIntent && !initialIntentHandled) {
             initialIntentHandled = true
-            viewModelScope.launch {
-                val startHome = preferences.value.openHomeOnAppLaunch
-                _currentScreen.value = if (startHome) AppScreen.HOME else AppScreen.CALCULATOR
-            }
+            _currentScreen.value = AppScreen.CALCULATOR
+        }
+    }
+
+    fun handleIntent(intent: Intent?, isNewIntent: Boolean = false) {
+        val startScreenExtra = intent?.getStringExtra(MainActivity.EXTRA_START_SCREEN)
+        if (startScreenExtra != null) {
+            handleStartScreen(startScreenExtra, isNewIntent = isNewIntent)
+            return
+        }
+        val isHomeIntent = intent?.hasCategory(Intent.CATEGORY_HOME) == true
+        if (isHomeIntent) {
+            resetToHome()
+        } else if (!isNewIntent && !initialIntentHandled) {
+            initialIntentHandled = true
+            _currentScreen.value = AppScreen.CALCULATOR
         }
     }
 
@@ -291,10 +317,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (_backStack.isNotEmpty()) {
             _currentScreen.value = _backStack.removeLast()
-            return true
-        }
-        if (_currentScreen.value != AppScreen.HOME && _isDefaultLauncher.value) {
-            _currentScreen.value = AppScreen.HOME
             return true
         }
         return false
