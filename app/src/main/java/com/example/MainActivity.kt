@@ -192,6 +192,15 @@ private fun CalculadoraRoot(
                     onCreateFolder = {
                         createFolderSeedPackage = null
                         showCreateFolder = true
+                    },
+                    onReconfigureDefaultLauncher = {
+                        val roleIntent = viewModel.appsRepository.createHomeRoleRequestIntent()
+                        if (roleIntent != null && !uiModel.isDefaultLauncher) {
+                            runCatching { homeRoleLauncher.launch(roleIntent) }
+                                .onFailure { viewModel.appsRepository.openHomeSettings() }
+                        } else {
+                            viewModel.appsRepository.openHomeSettings()
+                        }
                     }
                 )
 
@@ -248,7 +257,10 @@ private fun CalculadoraRoot(
                             viewModel.appsRepository.openHomeSettings()
                         }
                     },
-                    onOpenSystemHomeSettings = { viewModel.appsRepository.openHomeSettings() },
+                    onOpenSystemHomeSettings = {
+                        viewModel.markUserReturnedToOriginalLauncher()
+                        viewModel.appsRepository.openHomeSettings()
+                    },
                     onSetThemeMode = viewModel::setThemeMode,
                     onSetWallpaper = viewModel::setWallpaper,
                     onSetIconShape = viewModel::setIconShape,

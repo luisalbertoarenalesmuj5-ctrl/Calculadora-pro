@@ -126,6 +126,22 @@ class InstalledAppsRepository(private val context: Context) {
             .onFailure { runCatching { context.startActivity(fallback) } }
     }
 
+    fun getCurrentDefaultLauncherLabel(): String? {
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.resolveActivity(
+                homeIntent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        } ?: return null
+        val pkg = resolved.activityInfo?.packageName ?: return null
+        if (pkg == "android") return null
+        return resolved.loadLabel(context.packageManager)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
     fun getInstalledLauncherNames(): List<String> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val infos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

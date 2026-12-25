@@ -74,7 +74,8 @@ fun LauncherHomeScreen(
     onLaunchApp: (InstalledApp) -> Unit,
     onAppLongPress: (InstalledApp) -> Unit,
     onOpenFolder: (AppFolderEntity) -> Unit,
-    onCreateFolder: () -> Unit
+    onCreateFolder: () -> Unit,
+    onReconfigureDefaultLauncher: () -> Unit
 ) {
     val prefs = model.prefs
     val darkWall = isWallpaperDark(prefs.wallpaperId)
@@ -248,6 +249,51 @@ fun LauncherHomeScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = mutedFg
                     )
+                }
+            }
+
+            // Recovery banner shown only if Android changed the default Home away from Calculadora
+            if (prefs.wasDefaultLauncher && !model.isDefaultLauncher) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = glassBg,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .clickable(onClick = onReconfigureDefaultLauncher)
+                        .testTag("home_restore_default_banner")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Inicio predeterminado desactivado",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = fgColor
+                            )
+                            Text(
+                                text = "Toca para establecer Calculadora de nuevo.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = mutedFg
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.primary
+                        ) {
+                            Text(
+                                text = "Activar",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
                 }
             }
 

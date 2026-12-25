@@ -81,6 +81,7 @@ data class LauncherUiModel(
     val history: List<CalcHistoryEntity> = emptyList(),
     val isLoadingApps: Boolean = true,
     val isDefaultLauncher: Boolean = false,
+    val currentDefaultLauncherLabel: String? = null,
     val availableLaunchers: List<String> = emptyList(),
     val isBiometricAvailable: Boolean = false
 )
@@ -100,6 +101,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _installedApps = MutableStateFlow<List<InstalledApp>>(emptyList())
     private val _isLoadingApps = MutableStateFlow(true)
     private val _isDefaultLauncher = MutableStateFlow(false)
+    private val _currentDefaultLauncherLabel = MutableStateFlow<String?>(null)
     private val _availableLaunchers = MutableStateFlow<List<String>>(emptyList())
     private val _isBiometricAvailable = MutableStateFlow(false)
 
@@ -196,6 +198,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             history = db.history,
             isLoadingApps = loading,
             isDefaultLauncher = isDefault,
+            currentDefaultLauncherLabel = _currentDefaultLauncherLabel.value,
             availableLaunchers = _availableLaunchers.value,
             isBiometricAvailable = _isBiometricAvailable.value
         )
@@ -226,9 +229,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshSystemState() {
-        _isDefaultLauncher.value = appsRepository.isDefaultLauncher()
+        val isDef = appsRepository.isDefaultLauncher()
+        _isDefaultLauncher.value = isDef
+        _currentDefaultLauncherLabel.value = appsRepository.getCurrentDefaultLauncherLabel()
         _availableLaunchers.value = appsRepository.getInstalledLauncherNames()
         _isBiometricAvailable.value = BiometricHelper.isBiometricAvailable(getApplication())
+        if (isDef) {
+            viewModelScope.launch { prefsRepo.setWasDefaultLauncher(true) }
+        }
+    }
+
+    fun markUserReturnedToOriginalLauncher() {
+        viewModelScope.launch { prefsRepo.setWasDefaultLauncher(false) }
     }
 
     fun refreshInstalledApps() {

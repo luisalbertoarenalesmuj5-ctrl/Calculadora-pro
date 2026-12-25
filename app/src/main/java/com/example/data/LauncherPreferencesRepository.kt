@@ -25,7 +25,8 @@ data class UserPreferences(
     val pinSalt: String? = null,
     val biometricEnabled: Boolean = true,
     val openHomeOnAppLaunch: Boolean = false,
-    val secretPinInCalc: Boolean = true
+    val secretPinInCalc: Boolean = true,
+    val wasDefaultLauncher: Boolean = false
 ) {
     val isPinConfigured: Boolean get() = !pinHash.isNullOrBlank() && !pinSalt.isNullOrBlank()
 }
@@ -43,6 +44,7 @@ class LauncherPreferencesRepository(private val context: Context) {
         val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
         val OPEN_HOME_ON_APP_LAUNCH = booleanPreferencesKey("open_home_on_app_launch")
         val SECRET_PIN_IN_CALC = booleanPreferencesKey("secret_pin_in_calc")
+        val WAS_DEFAULT_LAUNCHER = booleanPreferencesKey("was_default_launcher")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.launcherDataStore.data.map { prefs ->
@@ -59,7 +61,8 @@ class LauncherPreferencesRepository(private val context: Context) {
             pinSalt = prefs[Keys.PIN_SALT],
             biometricEnabled = prefs[Keys.BIOMETRIC_ENABLED] ?: true,
             openHomeOnAppLaunch = prefs[Keys.OPEN_HOME_ON_APP_LAUNCH] ?: false,
-            secretPinInCalc = prefs[Keys.SECRET_PIN_IN_CALC] ?: true
+            secretPinInCalc = prefs[Keys.SECRET_PIN_IN_CALC] ?: true,
+            wasDefaultLauncher = prefs[Keys.WAS_DEFAULT_LAUNCHER] ?: false
         )
     }
 
@@ -114,6 +117,10 @@ class LauncherPreferencesRepository(private val context: Context) {
 
     suspend fun setSecretPinInCalc(enabled: Boolean) {
         context.launcherDataStore.edit { it[Keys.SECRET_PIN_IN_CALC] = enabled }
+    }
+
+    suspend fun setWasDefaultLauncher(value: Boolean) {
+        context.launcherDataStore.edit { it[Keys.WAS_DEFAULT_LAUNCHER] = value }
     }
 
     suspend fun resetAppearanceAndLauncherPrefs() {

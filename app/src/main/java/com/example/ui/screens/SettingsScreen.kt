@@ -159,15 +159,23 @@ fun SettingsScreen(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
+                            val currentLabel = model.currentDefaultLauncherLabel
                             Text(
-                                text = if (model.isDefaultLauncher) "Inicio predeterminado activo" else "Inicio predeterminado",
+                                text = when {
+                                    model.isDefaultLauncher -> "Inicio predeterminado activo"
+                                    prefs.wasDefaultLauncher -> "Inicio cambiado por el sistema"
+                                    else -> "Inicio predeterminado"
+                                },
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = if (model.isDefaultLauncher) {
-                                    "Al presionar Inicio se abrirá Calculadora."
-                                } else {
-                                    "Usa los ajustes oficiales de Android para reemplazar o restaurar tu inicio."
+                                text = when {
+                                    model.isDefaultLauncher ->
+                                        "Permanece activo al presionar Inicio, desbloquear o reiniciar el teléfono hasta que decidas cambiarlo."
+                                    !currentLabel.isNullOrBlank() ->
+                                        "Activo actualmente: $currentLabel. Puedes establecer Calculadora mediante las opciones oficiales de Android."
+                                    else ->
+                                        "Usa las opciones oficiales de Android para establecer Calculadora o volver al inicio original. No requiere permisos de administrador ni accesibilidad."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
