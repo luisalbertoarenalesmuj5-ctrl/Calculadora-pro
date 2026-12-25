@@ -1,0 +1,6 @@
+{
+  "name": "Calculadora",
+  "description": "Calculadora funcional, espacio privado con PIN y huella digital, y pantalla de inicio personalizable con ocultación de aplicaciones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
